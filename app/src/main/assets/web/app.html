@@ -278,7 +278,7 @@ body:has(#mbar:not([hidden])) .helpfab{bottom:calc(150px + env(safe-area-inset-b
 <script>window.FIT_PHONE=true;</script>
 <script>
 /* ============ ENGINE START ============ */
-var APP_VERSION="6.7",APP_AUTHOR="אלי פרץ";
+var APP_VERSION="6.8",APP_AUTHOR="אלי פרץ";
 var LEN={torso:44,neck:6,head:9,ua:24,fa:22,th:30,sh:28,ft:11};
 function d2r(d){return d*Math.PI/180}
 function ik(P,T,a,b,s){
@@ -1853,7 +1853,10 @@ function mCmd(c){if(FA&&FA.musicCmd){FA.musicCmd(c);return}if(!MAUDIO)return;
 var MPOLL=null;function mPoll(on){clearInterval(MPOLL);MPOLL=null;if(on&&FA&&FA.musicState){FA.musicState();MPOLL=setInterval(function(){try{FA.musicState()}catch(e){}},1500)}}
 function mTime(ms){var s=Math.max(0,Math.round((ms||0)/1000));return Math.floor(s/60)+":"+pad(s%60)}
 function mErr(e){return/BAD_HTTP_STATUS/.test(e)?"השיר לא הגיע מהשרת. אולי המחשב כבוי":/NETWORK|TIMEOUT/.test(e)?"אין חיבור לאינטרנט או לשרת הביתי":/DECOD|UNSUPPORTED|MALFORMED/.test(e)?"הקובץ בפורמט שהטלפון לא מנגן. עבר לשיר הבא":e}
-window.onMusic=function(st){if(st&&st.error)st.error=mErr(st.error);S.mstate=st;var b=document.getElementById("mbar");if(!b)return;
+window.onMusic=function(st){if(st&&st.error)st.error=mErr(st.error);S.mstate=st;
+  /* a song that cannot play (moved on the PC, no signal): go on to the next one by itself, up to 5 in a row */
+  if(st&&st.playing)S.mskip=0;
+  if(st&&st.error&&st.count>1&&st.index<st.count-1&&(S.mskip||0)<5&&S.mskipAt!==st.index){S.mskipAt=st.index;S.mskip=(S.mskip||0)+1;setTimeout(function(){mCmd("next");setTimeout(function(){mCmd("play")},400)},1500)}var b=document.getElementById("mbar");if(!b)return;
   if(!st||st.idle){b.hidden=true;if(FA)mPoll(false);return}
   if(FA&&!MPOLL)mPoll(true);
   b.hidden=false;b.querySelector(".mt").textContent=st.title||"";b.querySelector(".ma").textContent=(st.artist||"")+(st.count>1?" · "+(st.index+1)+"/"+st.count:"")+(st.dur?" · "+mTime(st.pos)+" / "+mTime(st.dur):"")+(st.error?" · שגיאה: "+st.error:"");
